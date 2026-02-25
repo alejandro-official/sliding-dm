@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chapter 6 — The Room Where No One Looks</title>
+
+  <!-- Google Fonts: Title / Headers / Body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg0:#070a10;
+      --bg1:#0a0f18;
+
+      --panel: rgba(255,255,255,.055);
+      --panel2: rgba(255,255,255,.08);
+
+      --stroke: rgba(255,255,255,.13);
+      --stroke2: rgba(255,255,255,.18);
+
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.66);
+      --faint: rgba(255,255,255,.46);
+
+      --gold:#d7b46a;
+      --ice:#86c8ff;
+      --ember:#ff6b6b;
+      --acid:#baff5a;
+
+      --shadow: 0 22px 70px rgba(0,0,0,.62);
+      --shadow2: 0 12px 30px rgba(0,0,0,.45);
+
+      --cut: 16px;
+
+      /* Bottom sheet sizing */
+      --sheetPeek: 72px;    /* visible when closed */
+      --sheetOpen: 78vh;    /* height when open */
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      color: var(--text);
+      font-family: "IBM Plex Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      line-height: 1.78;
+      letter-spacing: .2px;
+      background:
+        radial-gradient(900px 520px at 18% 14%, rgba(134,200,255,.14), transparent 62%),
+        radial-gradient(820px 540px at 82% 26%, rgba(255,107,107,.10), transparent 62%),
+        radial-gradient(980px 680px at 46% 105%, rgba(215,180,106,.11), transparent 65%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    /* subtle drifting “tension” texture */
+    .scanlines{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.18;
+      background:
+        repeating-linear-gradient(
+          135deg,
+          rgba(255,255,255,.08) 0,
+          rgba(255,255,255,.08) 1px,
+          transparent 1px,
+          transparent 10px
+        );
+      mix-blend-mode: overlay;
+      animation: drift 14s linear infinite;
+      transform: translateZ(0);
+    }
+    @keyframes drift{
+      0%{ transform: translate3d(-40px,-20px,0); }
+      100%{ transform: translate3d(40px,20px,0); }
+    }
+
+    .wrap{
+      max-width: 1060px;
+      margin: 44px auto 140px; /* leave room so bottom sheet doesn’t cover the end */
+      padding: 18px;
+    }
+
+    /* angular cut corners */
+    .cut{
+      -webkit-clip-path: polygon(
+        var(--cut) 0,
+        100% 0,
+        100% calc(100% - var(--cut)),
+        calc(100% - var(--cut)) 100%,
+        0 100%,
+        0 var(--cut)
+      );
+      clip-path: polygon(
+        var(--cut) 0,
+        100% 0,
+        100% calc(100% - var(--cut)),
+        calc(100% - var(--cut)) 100%,
+        0 100%,
+        0 var(--cut)
+      );
+    }
+
+    .topbar{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      padding: 14px 16px;
+      border: 1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:3px;
+    }
+    .brand .site{
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .brand .tag{
+      font-size: 13px;
+      color: var(--faint);
+    }
+
+    .badge{
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      letter-spacing: .20em;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .hero{
+      margin-top: 16px;
+      padding: 22px 18px 18px;
+      border: 1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        linear-gradient(135deg, transparent 0 35%, rgba(255,255,255,.08) 35% 36%, transparent 36% 72%, rgba(255,255,255,.06) 72% 73%, transparent 73%),
+        radial-gradient(760px 240px at 20% 0%, rgba(134,200,255,.18), transparent 60%),
+        radial-gradient(680px 260px at 85% 20%, rgba(255,107,107,.12), transparent 62%);
+      opacity:.6;
+      pointer-events:none;
+    }
+    .hero-inner{ position:relative; }
+
+    .kicker{
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1{
+      margin: 8px 0 10px;
+      font-family: "Bebas Neue", sans-serif;
+      letter-spacing: .08em;
+      font-weight: 400;
+      font-size: clamp(2.4rem, 6vw, 4.3rem);
+      line-height: .95;
+      text-transform: uppercase;
+    }
+
+    .sub{
+      max-width: 78ch;
+      color: var(--muted);
+      font-size: 1.02rem;
+      margin: 0;
+    }
+
+    .grid{
+      margin-top: 16px;
+      display:grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap: 14px;
+      align-items:start;
+    }
+    @media (max-width: 940px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      border: 1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+    }
+    .card .head{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.18);
+    }
+    .card h2{
+      margin:0;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      letter-spacing: .10em;
+      text-transform: uppercase;
+      font-size: 1.02rem;
+      color: rgba(255,255,255,.88);
+    }
+    .meta{
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--faint);
+      white-space: nowrap;
+    }
+
+    .body{ padding: 18px 16px 20px; }
+
+    /* “cover pockets” */
+    .pocket{
+      padding: 14px 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.20);
+      margin: 0 0 14px 0;
+    }
+
+    .prose p{
+      margin:0;
+      color: rgba(255,255,255,.90);
+      font-size: 1.01rem;
+      max-width: 74ch;
+    }
+
+    .air{ height: 12px; }
+
+    /* highlighted words */
+    .hit{
+      display:inline-block;
+      padding: 0 .18em;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      font-weight: 700;
+      letter-spacing: .01em;
+    }
+    .big{ font-size: 1.34em; font-weight: 800; letter-spacing: .02em; }
+    .gold{ color: var(--gold); }
+    .ember{ color: var(--ember); }
+    .ice{ color: var(--ice); }
+    .acid{ color: var(--acid); }
+
+    .warn{
+      margin: 14px 0;
+      padding: 14px 14px;
+      border: 1px solid rgba(255,107,107,.30);
+      background:
+        repeating-linear-gradient(
+          135deg,
+          rgba(255,107,107,.08) 0,
+          rgba(255,107,107,.08) 10px,
+          rgba(0,0,0,.10) 10px,
+          rgba(0,0,0,.10) 20px
+        );
+      font-family: "Space Grotesk", sans-serif;
+      letter-spacing: .02em;
+      color: rgba(255,255,255,.86);
+    }
+
+    .rail{ padding: 16px; }
+    .rail h3{
+      margin:0 0 10px 0;
+      font-family: "Space Grotesk", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .10em;
+      font-size: .98rem;
+      color: rgba(255,255,255,.86);
+    }
+    .rail p{
+      margin:0 0 12px 0;
+      color: var(--muted);
+      font-size: .98rem;
+    }
+    .divider{
+      height:1px;
+      background: rgba(255,255,255,.10);
+      margin: 12px 0;
+    }
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top: 10px;
+    }
+    .chip{
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      padding: 10px 10px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: rgba(255,255,255,.70);
+    }
+
+    footer{
+      margin-top: 14px;
+      color: rgba(255,255,255,.44);
+      font-family: "Space Grotesk", sans-serif;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      font-size: 11px;
+      text-align:center;
+    }
+
+    /* ==================================
+       Bottom Sheet (default: public)
+       ================================== */
+    .sheet{
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--sheetOpen);
+      z-index: 50;
+
+      /* translate controlled by JS */
+      transform: translateY(calc(100% - var(--sheetPeek)));
+      transition: transform 260ms ease;
+      will-change: transform;
+
+      border-top: 1px solid var(--stroke2);
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.20), rgba(0,0,0,.55)),
+        radial-gradient(820px 360px at 20% 10%, rgba(215,180,106,.14), transparent 60%),
+        radial-gradient(720px 320px at 80% 20%, rgba(134,200,255,.12), transparent 62%),
+        #0b0f17;
+      box-shadow: 0 -18px 70px rgba(0,0,0,.70);
+      overflow:hidden;
+    }
+
+    .sheet.cut{
+      /* make the top edge feel angular too */
+      -webkit-clip-path: polygon(
+        0 0,
+        calc(100% - var(--cut)) 0,
+        100% var(--cut),
+        100% 100%,
+        0 100%
+      );
+      clip-path: polygon(
+        0 0,
+        calc(100% - var(--cut)) 0,
+        100% var(--cut),
+        100% 100%,
+        0 100%
+      );
+    }
+
+    .sheet.open{
+      transform: translateY(0);
+    }
+
+    .sheet-header{
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      cursor: grab;
+      user-select:none;
+      touch-action: none; /* allow dragging without page scroll conflicts */
+    }
+    .sheet-header:active{ cursor: grabbing; }
+
+    .handle{
+      width: 46px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.22);
+      margin-right: 10px;
+      flex: 0 0 auto;
+      box-shadow: 0 0 0 1px rgba(255,255,255,.08);
+    }
+
+    .sheet-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 0;
+    }
+    .sheet-title .label{
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.66);
+      white-space: nowrap;
+    }
+    .sheet-title .hint{
+      font-size: 12px;
+      color: rgba(255,255,255,.45);
+      overflow:hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sheet-actions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex: 0 0 auto;
+    }
+
+    .toggleBtn{
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-size: 11px;
+      color: rgba(255,255,255,.86);
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+    }
+    .toggleBtn:hover{ filter: brightness(1.06); transform: translateY(-1px); }
+
+    .sheet-body{
+      height: calc(var(--sheetOpen) - 54px);
+      overflow:auto;
+      padding: 16px;
+    }
+
+    .sheet-card{
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.22);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .sheet-card h4{
+      margin: 0 0 10px 0;
+      font-family: "Space Grotesk", sans-serif;
+      letter-spacing: .10em;
+      text-transform: uppercase;
+      font-size: 0.95rem;
+      color: rgba(255,255,255,.88);
+    }
+
+    .sheet-card p{
+      margin: 0 0 10px 0;
+      color: rgba(255,255,255,.85);
+      font-size: 0.99rem;
+      max-width: 78ch;
+    }
+
+    .sheet-card p:last-child{ margin-bottom: 0; }
+
+    .twoCol{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 860px){
+      .twoCol{ grid-template-columns: 1fr; }
+    }
+
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      padding: 2px 6px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-bottom-color: rgba(255,255,255,.22);
+      border-radius: 8px;
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.82);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="scanlines"></div>
+
+  <div class="wrap">
+    <div class="topbar cut">
+      <div class="brand">
+        <div class="site">Website Snapshot</div>
+        <div class="tag">Public read by default. Private voice lives at the bottom.</div>
+      </div>
+      <div class="badge cut">Chapter 6</div>
+    </div>
+
+    <section class="hero cut">
+      <div class="hero-inner">
+        <div class="kicker">Chapter 6</div>
+        <h1>The Room Where No One Looks</h1>
+        <p class="sub">
+          The danger isn’t a monster. It’s the room deciding you don’t exist.
+          So he chooses <span class="hit gold"><span class="big">INTROSPECTION</span></span>
+          the way someone chooses a stairwell when the lobby is full.
+        </p>
+      </div>
+    </section>
+
+    <div class="grid">
+
+      <article class="card cut">
+        <div class="head">
+          <h2>Excerpt</h2>
+          <div class="meta">Friday / 19:26</div>
+        </div>
+
+        <div class="body prose">
+          <div class="pocket cut">
+            <p>
+              He arrived early because early meant fewer eyes.
+              Early meant the room hadn’t finished arranging itself into winners and background.
+              He stood near the coat rack—an edge that looked accidental—and waited for the first
+              <span class="hit ember">scan</span>.
+            </p>
+          </div>
+
+          <div class="pocket cut">
+            <p>
+              The laughter inside was warm, but it didn’t face him.
+              It traveled in arcs between people who already had permissions.
+              He stepped in and felt the sorting begin, quick and quiet, like an algorithm deciding
+              what to keep on screen.
+            </p>
+          </div>
+
+          <div class="air"></div>
+
+          <div class="pocket cut">
+            <p>
+              He learned the difference between being disliked and being
+              <span class="hit ember"><span class="big">UNREGISTERED</span></span>.
+              Dislike was at least a response.
+              Unregistered meant the room did not spend energy on you at all.
+            </p>
+          </div>
+
+          <div class="warn cut">
+            The danger was not rejection. The danger was that nobody had to reject him.
+          </div>
+
+          <div class="pocket cut">
+            <p>
+              He did what he always did when the world went soft around him.
+              He started building a map.
+              Who arrived with who.
+              Who returned to who.
+              Who had gravity.
+              Who had an exit route that didn’t require asking.
+            </p>
+          </div>
+
+          <div class="pocket cut">
+            <p>
+              Someone said his name—precisely.
+              Not as invitation.
+              As confirmation.
+              The way you label a file so it can be ignored properly.
+              Then the speaker turned away mid-sentence and the room closed again.
+            </p>
+          </div>
+
+          <div class="air"></div>
+
+          <div class="pocket cut">
+            <p>
+              He moved toward the hallway by the bathrooms because hallways were honest.
+              Hallways forced the world into a single line.
+              In a hallway you could always move forward or move out.
+              In the room you could only stand and be evaluated.
+            </p>
+          </div>
+
+          <div class="pocket cut">
+            <p>
+              He stopped where the light changed, where the music thinned.
+              He chose the only place that couldn’t deselect him.
+              He turned inward.
+              He began to structure his interior like a shelter:
+              angles, compartments, exits.
+            </p>
+          </div>
+
+          <div class="pocket cut">
+            <p>
+              And behind the noise, behind the careless ease of the chosen,
+              something in him sharpened into
+              <span class="hit ice"><span class="big">METHOD</span></span>.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <aside class="card cut">
+        <div class="head">
+          <h2>Control Panel</h2>
+          <div class="meta">notes</div>
+        </div>
+
+        <div class="rail">
+          <h3>Page Ritual</h3>
+          <p>
+            Default is public. The second voice sits behind the bottom edge.
+            People who know you scroll, pull, and enter.
+          </p>
+
+          <div class="divider"></div>
+
+          <h3>Words to punch</h3>
+          <div class="chips">
+            <div class="chip">scan</div>
+            <div class="chip">unregistered</div>
+            <div class="chip">hallway</div>
+            <div class="chip">shelter</div>
+            <div class="chip">method</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <h3>How to open</h3>
+          <p>
+            Go to the bottom. Drag the handle up, or click <span class="kbd">REVEAL</span>.
+          </p>
+        </div>
+      </aside>
+
+    </div>
+
+    <footer>Chapter 6 Snapshot — public face / hidden voice</footer>
+  </div>
+
+  <!-- =========================
+       Bottom Sheet (Hidden Voice)
+       ========================= -->
+  <section class="sheet cut" id="sheet" aria-label="Hidden bottom sheet">
+    <div class="sheet-header" id="sheetHeader" role="button" aria-expanded="false" tabindex="0">
+      <div class="sheet-title">
+        <div class="handle" aria-hidden="true"></div>
+        <div>
+          <div class="label">Hidden Voice</div>
+          <div class="hint">Pull up for the message to loyal followers</div>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button class="toggleBtn" id="toggleBtn" type="button">Reveal</button>
+      </div>
+    </div>
+
+    <div class="sheet-body" id="sheetBody">
+      <div class="sheet-card cut">
+        <h4>For the ones who found the seam</h4>
+        <p>
+          If you’re reading this, you already understand the trick: the public world is a lobby.
+          Bright. Loud. Full of people pretending they aren’t sorting.
+          So we built an exit.
+        </p>
+        <p>
+          The mask is the chapter above. The method is here.
+          This is not a confession.
+          It’s a <span class="hit ice"><span class="big">MAP</span></span>.
+        </p>
+      </div>
+
+      <div class="twoCol">
+        <div class="sheet-card cut">
+          <h4>Rule 01</h4>
+          <p>
+            Never chase the room. The room rewards movement that looks like it didn’t need permission.
+          </p>
+          <p>
+            When you feel the scan begin, build your posture into an angle.
+            Not defensive—<span class="hit gold">deliberate</span>.
+          </p>
+        </div>
+
+        <div class="sheet-card cut">
+          <h4>Rule 02</h4>
+          <p>
+            The most dangerous pain isn’t being rejected.
+            It’s being <span class="hit ember"><span class="big">UNSEEN</span></span>.
+          </p>
+          <p>
+            So you make yourself seen without begging: by having a direction.
+          </p>
+        </div>
+      </div>
+
+      <div class="sheet-card cut">
+        <h4>What this chapter is really about</h4>
+        <p>
+          Chapter 6 is the moment he stops asking to be chosen.
+          Not because he becomes cold.
+          Because he becomes structured.
+        </p>
+        <p>
+          The world loves “confidence.” What it actually responds to is <span class="hit acid"><span class="big">VECTOR</span></span>.
+          A person moving like they already have a destination.
+        </p>
+      </div>
+
+      <div class="sheet-card cut">
+        <h4>Words that matter (keep them sharp)</h4>
+        <p>
+          <span class="hit ember">UNREGISTERED</span>
+          <span class="hit gold">SHELTER</span>
+          <span class="hit ice">METHOD</span>
+          <span class="hit acid">VECTOR</span>
+        </p>
+      </div>
+
+      <div class="sheet-card cut">
+        <h4>Closing</h4>
+        <p>
+          If you want, I’ll turn this hidden panel into a “chapter-to-chapter” ritual:
+          each chapter has a public excerpt… and a private, sharper voice below.
+          Same layout, different code phrase.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function(){
+      const sheet = document.getElementById('sheet');
+      const header = document.getElementById('sheetHeader');
+      const toggleBtn = document.getElementById('toggleBtn');
+
+      let isOpen = false;
+
+      // Values for drag math
+      // closedY = how far down the sheet is translated
+      // openY = 0
+      function getClosedY(){
+        // closed translation = sheetHeight - peek
+        const sheetRect = sheet.getBoundingClientRect();
+        const peek = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sheetPeek')) || 72;
+        return Math.max(0, sheetRect.height - peek);
+      }
+
+      function setTranslateY(px){
+        sheet.style.transition = 'none';
+        sheet.style.transform = `translateY(${px}px)`;
+      }
+
+      function snap(open){
+        isOpen = open;
+        sheet.style.transition = 'transform 260ms ease';
+        sheet.classList.toggle('open', isOpen);
+        header.setAttribute('aria-expanded', String(isOpen));
+        toggleBtn.textContent = isOpen ? 'Hide' : 'Reveal';
+
+        if(!isOpen){
+          // ensure exact closed position even after resize
+          const closedY = getClosedY();
+          sheet.style.transform = `translateY(${closedY}px)`;
+        }else{
+          sheet.style.transform = 'translateY(0px)';
+        }
+      }
+
+      // Init closed position precisely
+      function init(){
+        const closedY = getClosedY();
+        sheet.style.transform = `translateY(${closedY}px)`;
+        sheet.classList.remove('open');
+        header.setAttribute('aria-expanded', 'false');
+        toggleBtn.textContent = 'Reveal';
+      }
+      init();
+
+      // Click toggle
+      function toggle(){
+        snap(!isOpen);
+      }
+      toggleBtn.addEventListener('click', (e)=>{ e.stopPropagation(); toggle(); });
+      header.addEventListener('click', ()=> toggle());
+
+      // Keyboard accessibility
+      header.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          toggle();
+        }
+        if(e.key === 'Escape' && isOpen){
+          e.preventDefault();
+          snap(false);
+        }
+      });
+
+      // Drag to open/close
+      let dragging = false;
+      let startY = 0;
+      let startTranslate = 0;
+
+      header.addEventListener('pointerdown', (e)=>{
+        dragging = true;
+        header.setPointerCapture(e.pointerId);
+        startY = e.clientY;
+
+        // compute current translate from transform
+        const m = getComputedStyle(sheet).transform;
+        let current = 0;
+        if(m && m !== 'none'){
+          const parts = m.match(/matrix\((.+)\)/);
+          if(parts && parts[1]){
+            const values = parts[1].split(',').map(v => parseFloat(v.trim()));
+            // matrix(a,b,c,d,tx,ty) => ty is index 5
+            current = values[5] || 0;
+          } else {
+            const parts3d = m.match(/matrix3d\((.+)\)/);
+            if(parts3d && parts3d[1]){
+              const values = parts3d[1].split(',').map(v => parseFloat(v.trim()));
+              // matrix3d ... ty is index 13
+              current = values[13] || 0;
+            }
+          }
+        }
+        startTranslate = current;
+
+        sheet.style.transition = 'none';
+      });
+
+      header.addEventListener('pointermove', (e)=>{
+        if(!dragging) return;
+        const dy = e.clientY - startY;
+        const closedY = getClosedY();
+
+        // dragging up => dy negative => translate decreases toward 0
+        let next = startTranslate + dy;
+        next = Math.min(closedY, Math.max(0, next));
+        setTranslateY(next);
+      });
+
+      function endDrag(e){
+        if(!dragging) return;
+        dragging = false;
+
+        const closedY = getClosedY();
+
+        // read current translate again
+        const m = getComputedStyle(sheet).transform;
+        let current = 0;
+        if(m && m !== 'none'){
+          const parts = m.match(/matrix\((.+)\)/);
+          if(parts && parts[1]){
+            const values = parts[1].split(',').map(v => parseFloat(v.trim()));
+            current = values[5] || 0;
+          } else {
+            const parts3d = m.match(/matrix3d\((.+)\)/);
+            if(parts3d && parts3d[1]){
+              const values = parts3d[1].split(',').map(v => parseFloat(v.trim()));
+              current = values[13] || 0;
+            }
+          }
+        }
+
+        // snap threshold: if pulled above halfway, open; else close
+        const shouldOpen = current < (closedY * 0.5);
+        snap(shouldOpen);
+      }
+
+      header.addEventListener('pointerup', endDrag);
+      header.addEventListener('pointercancel', endDrag);
+
+      // Recalculate closed position on resize
+      window.addEventListener('resize', ()=>{
+        if(isOpen){
+          sheet.style.transform = 'translateY(0px)';
+        }else{
+          const closedY = getClosedY();
+          sheet.style.transform = `translateY(${closedY}px)`;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
